@@ -6,7 +6,7 @@ The working tree adds the AI workstation on top of the published Part 4.2 app. I
 
 The app is running at http://127.0.0.1:8000. The configured provider returned live decision, text, chart-vision and two-way WebRTC audio results. The audio check used synthesized test input and real provider audio output. A separate actual Yahoo AAPL crossover generated an approved one-unit paper fill. That verification account is paused. [Live screencast](../docs/part4-3-live-demo.mp4) and [verification results](../docs/verification.md).
 
-The overview audit added regular-hours live volume evidence, a modeled Yahoo outage test, and a browser regression for UTC date ranges. The new [single-file Part 4.3 report](../report.md) uses published links for earlier parts. Before Part 4.3 submission, publish the new revision and video and populate those links in the report. [Cumulative checklist](../docs/submission-checklist.md).
+The overview audit added regular-hours live volume evidence, a modeled Yahoo outage test, and a browser regression for UTC date ranges. The [single-file Part 4.3 report](../report.md) now pins the [published application commit](https://github.com/baubs27/Assignment-4/commit/f1aee802b84f03585224542f33441993125a6f98), public video, and [successful GitHub Actions run](https://github.com/baubs27/Assignment-4/actions/runs/46935065679). The [cumulative checklist](../docs/submission-checklist.md) includes the Canvas destination and presentation sequence.
 
 ## Part 4.2 continuation
 

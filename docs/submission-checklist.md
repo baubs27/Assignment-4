@@ -21,7 +21,7 @@ CSV loading, additional indicators such as EMA/MACD/RSI, alternative feeds, and 
 
 ## Part 4.3 submission
 
-Publish the tested source and the live MP4, then add the resulting commit and public playable video URL to the consolidated report. Verify both links from a signed-out session. Upload only the finished `report.md` to the Part 4.3 Canvas page. Confirm the due date on Canvas. [Assignment 4.3 submission](https://psu.instructure.com/courses/2484533/assignments/18674774).
+The consolidated report cites the [verified Part 4.3 application commit](https://github.com/baubs27/Assignment-4/commit/f1aee802b84f03585224542f33441993125a6f98), its [passing hosted checks](https://github.com/baubs27/Assignment-4/actions/runs/46935065679), and the [public 59.5-second video](https://github.com/baubs27/Assignment-4/blob/f1aee802b84f03585224542f33441993125a6f98/docs/part4-3-live-demo.mp4). Upload only the finished `report.md` to the Part 4.3 Canvas page. Confirm the due date on Canvas. [Assignment 4.3 submission](https://psu.instructure.com/courses/2484533/assignments/18674774).
 
 ## Part 4.4 live presentation
 

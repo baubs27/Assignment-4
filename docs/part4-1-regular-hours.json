@@ -1,0 +1,102 @@
+{
+  "provider": "Yahoo Finance WebSocket",
+  "symbol": "AAPL",
+  "dataset": "live",
+  "interval": "1m",
+  "capture_clock": 1796233794.855144,
+  "server_time": 1796233794.945155,
+  "through_receipt_id": 21584,
+  "latest_observation": {
+    "id": 21530,
+    "source_time": 1796233791,
+    "price": 351.3,
+    "cumulative_volume": 9952956,
+    "volume_kind": "session"
+  },
+  "browser_legend": "CANDLES O 351.30 H 351.34 L 351.28 C 351.30 VOL 14,013",
+  "browser_status": "Receiving Yahoo data",
+  "latest_candle": {
+    "timestamp": 1796233740,
+    "open": 351.3,
+    "high": 351.34,
+    "low": 351.28,
+    "close": 351.3,
+    "volume": 14013,
+    "observations": 51,
+    "complete": false
+  },
+  "last_complete_known_volume": {
+    "timestamp": 1796233680,
+    "open": 351.21,
+    "high": 351.325,
+    "low": 351.21,
+    "close": 351.32,
+    "volume": 24512,
+    "observations": 62,
+    "complete": true
+  },
+  "sqlite_cross_check": [
+    {
+      "bar_utc": "2026-12-02T17:49:00+00:00",
+      "sqlite_baseline": {
+        "id": 21421,
+        "source_time": 1796233737.0,
+        "price": 351.32,
+        "cumulative_volume": 9938943.0,
+        "volume_kind": "session",
+        "first_receipt_id": 21475,
+        "first_receipt_time": 1796233742.897574
+      },
+      "sqlite_last": {
+        "id": 21530,
+        "source_time": 1796233791.0,
+        "price": 351.3,
+        "cumulative_volume": 9952956.0,
+        "volume_kind": "session",
+        "first_receipt_id": 21584,
+        "first_receipt_time": 1796233793.847649
+      },
+      "independently_recomputed": {
+        "open": 351.3,
+        "high": 351.34,
+        "low": 351.28,
+        "close": 351.3,
+        "volume": 14013.0,
+        "observations": 51,
+        "complete": false
+      }
+    },
+    {
+      "bar_utc": "2026-12-02T17:48:00+00:00",
+      "sqlite_baseline": {
+        "id": 21283,
+        "source_time": 1796233677.0,
+        "price": 351.22,
+        "cumulative_volume": 9914431.0,
+        "volume_kind": "session",
+        "first_receipt_id": 21337,
+        "first_receipt_time": 1796233679.828318
+      },
+      "sqlite_last": {
+        "id": 21421,
+        "source_time": 1796233737.0,
+        "price": 351.32,
+        "cumulative_volume": 9938943.0,
+        "volume_kind": "session",
+        "first_receipt_id": 21475,
+        "first_receipt_time": 1796233742.897574
+      },
+      "independently_recomputed": {
+        "open": 351.21,
+        "high": 351.325,
+        "low": 351.21,
+        "close": 351.32,
+        "volume": 24512.0,
+        "observations": 62,
+        "complete": true
+      }
+    }
+  ],
+  "source_age_seconds": 3.855,
+  "note": "Constructed fixtures are excluded. One live snapshot was matched to the browser and recomputed from distinct persisted observations ordered by source time and observation ID."
+}

@@ -23,6 +23,7 @@ class Research:
         self.store = store
         self.task = None
         self.lock = threading.RLock()
+        self.ai_epochs = {}
         with store.connect() as db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS history_sets (
@@ -45,7 +46,7 @@ class Research:
                 );
             ''')
 
-    def save(self, run):
+    def save(self, run, decision=None):
         run['updated_at'] = utc_now()
         with self.store.connect() as db:
             db.execute('''INSERT INTO simulation_runs VALUES (?,?,?,?,?,?,?,?,?,?)
@@ -61,6 +62,9 @@ class Research:
             for fill in run['result']['fills']:
                 db.execute('INSERT OR IGNORE INTO simulated_fills VALUES (?,?,?)',
                            (run['id'],fill['id'],json.dumps(fill)))
+            if decision is not None:
+                db.execute('UPDATE ai_decisions SET record_json=? WHERE id=?',
+                           (json.dumps(decision), decision['id']))
         return run
 
     def get(self, run_id):
@@ -144,6 +148,9 @@ class Research:
     def start_paper(self, config, clock=None):
         clock = utc_now() if clock is None else clock
         config = dict(config)
+        is_ai = config.get('decision_mode') == 'ai'
+        if is_ai and self.ai_epochs:
+            raise ValueError('Stop the active AI paper bot before starting another.')
         dataset = 'demo' if config['source']=='demo' else 'live'
         rows = self.store.deliveries(dataset,config['symbol'])
         s = Strategy(config)
@@ -153,10 +160,13 @@ class Research:
             latest = project(rows)[-1]
             s.last_source = latest['source_time']
             s.broker.mark_to_market(latest['price'],clock)
-        return self.save(dict(id=uuid.uuid4().hex,kind='paper',status='active',created_at=clock,
+        run = self.save(dict(id=uuid.uuid4().hex,kind='paper',status='active',created_at=clock,
             config=config,source=dict(dataset=dataset,label='Constructed teaching fixture' if dataset=='demo' else 'Yahoo Finance streaming',
                 execution='Next new eligible source price after a completed-bar decision',warmup_bars=len(s.decisions)),
             state=s.state(),result=s.result(),last_receipt=rows[-1]['receipt_id'] if rows else 0))
+        if is_ai:
+            self.ai_epochs[run['id']] = (uuid.uuid4().hex, s.last_bar)
+        return run
 
     @synchronized
     def pause(self, run_id, reason='Paused by user; pending orders cancelled'):
@@ -164,7 +174,9 @@ class Research:
         if r['kind'] != 'paper': raise ValueError('Only paper accounts can be paused')
         s = Strategy.restore(r['state']); s.broker.cancel(reason)
         r.update(status='paused',state=s.state(),result=s.result())
-        return self.save(r)
+        result = self.save(r)
+        self.ai_epochs.pop(run_id, None)
+        return result
 
     @synchronized
     def resume(self, run_id, clock=None):
@@ -172,6 +184,9 @@ class Research:
         r = self.get(run_id)
         if r['kind']!='paper': raise ValueError('Only paper accounts can be resumed')
         if r['status']=='active': return r
+        is_ai = r['config'].get('decision_mode') == 'ai'
+        if is_ai and self.ai_epochs:
+            raise ValueError('Stop the active AI paper bot before resuming another.')
         s=Strategy.restore(r['state'])
         rows=self.store.deliveries(r['source']['dataset'],r['config']['symbol'])
         for c in build_candles(rows,r['config']['interval'],clock): s.close(c,clock,trade=False)
@@ -180,7 +195,10 @@ class Research:
             latest=project(rows)[-1]
             s.last_source=latest['source_time'];s.broker.mark_to_market(latest['price'],clock)
         r.update(status='active',state=s.state(),result=s.result(),last_receipt=rows[-1]['receipt_id'] if rows else 0)
-        return self.save(r)
+        result = self.save(r)
+        if is_ai:
+            self.ai_epochs[run_id] = (uuid.uuid4().hex, s.last_bar)
+        return result
 
     @synchronized
     def tick(self, clock=None):
@@ -191,11 +209,17 @@ class Research:
             seen = [x for x in rows if x['receipt_id']<=r['last_receipt']]
             before = s.last_bar
             new = [x for x in rows if x['receipt_id']>r['last_receipt']]
+            is_ai = r['config'].get('decision_mode') == 'ai'
+            expired = False
+            for order in s.broker.orders:
+                if order['status'] == 'pending' and order.get('expires_at', clock) < clock:
+                    order.update(status='cancelled', reason='Model decision expired before an eligible fill')
+                    expired = True
             for row in new:
-                receipt_step(s,seen,row,clock=max(r['created_at'],row['receipt_time']))
+                receipt_step(s,seen,row,clock=max(r['created_at'],row['receipt_time']),trade=not is_ai)
             # Settle a candle even when no tick arrives exactly at the boundary.
-            if seen: receipt_step(s,seen,clock=clock)
-            if new or s.last_bar != before:
+            if seen: receipt_step(s,seen,clock=clock,trade=not is_ai)
+            if new or s.last_bar != before or expired:
                 r.update(state=s.state(),result=s.result(),last_receipt=rows[-1]['receipt_id'] if rows else 0)
                 self.save(r)
 

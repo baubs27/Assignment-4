@@ -1,0 +1,3 @@
+# Cumulative Assignment 4 audit
+
+The user supplied the assignment overview and requested that the project include everything it requires. Review all three implementation parts, the shared design and evidence practices, and readiness for the live in-class presentation. Check the existing app and course artifacts against the explicit requirements. Optional practices and reference platforms help explain design choices. Keep the Part 4.3 report self-contained as in the prior submissions. Preserve the published Part 4.1 and Part 4.2 reports and separate real feed/model evidence from constructed tests.

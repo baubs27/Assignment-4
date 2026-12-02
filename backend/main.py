@@ -11,26 +11,33 @@ from .feed import YahooFeed, SYMBOLS
 from .indicators import indicator_rows, validate_windows
 from .research import Research
 from .research_api import router as research_router
+from .ai_api import router as ai_router
+from .ai_desk import AIDesk
+from .model_provider import OpenAIProvider
 
 ROOT = Path(__file__).resolve().parent.parent
 store = Store(os.environ.get('MARKET_DB', ROOT / 'data' / 'market.sqlite3'))
 feed = YahooFeed(store)
 research = Research(store)
+ai = AIDesk(research, OpenAIProvider(), feed.status)
 
 
 @asynccontextmanager
 async def lifespan(app):
     seed_demo(store)
     await research.startup()
+    await ai.startup()
     if os.environ.get('MARKET_LIVE', '1') == '1':
         feed.start()
     yield
+    await ai.shutdown()
     await research.shutdown()
     await feed.stop()
 
 
 app = FastAPI(title='Market Workstation', lifespan=lifespan)
 app.include_router(research_router(research))
+app.include_router(ai_router(ai))
 
 
 @app.get('/api/health')
@@ -104,6 +111,7 @@ async def market(ws: WebSocket):
             clock = (rows[-1]['receipt_time'] if rows else (recorded[0]['receipt_time'] if recorded else utc_now())) if mode == 'replay' else utc_now()
             payload = snapshot(rows, symbol, dataset, interval, clock, mode, cursor, len(recorded),fast,slow)
             payload['playing'] = playing
+            payload['range'] = {'start': start, 'end': end} if mode == 'replay' else None
             await ws.send_json(payload)
             try:
                 command = await asyncio.wait_for(ws.receive_json(), timeout=.5 if playing else 1)

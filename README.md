@@ -1,8 +1,8 @@
 # Market Desk - Live Market Workstation
 
-A local IST 402 Parts 4.1-4.2 application for observing Yahoo Finance prices, inspecting candlesticks and volume, preserving/replaying observations, deriving SMA crossover signals, and measuring simulated account outcomes. Built with Vue 3, FastAPI, SQLite, and TradingView Lightweight Charts 5.3. Market provenance and receipt-order replay remain available alongside the strategy lab, saved backtests, and persistent paper accounts.
+A local IST 402 workstation for observing Yahoo Finance prices, replaying observations, deriving SMA crossover signals, and measuring simulated account outcomes. Built with Vue 3, FastAPI, SQLite, and TradingView Lightweight Charts 5.3. The AI workstation adds checked model proposals, paper automation, grounded chat, chart imagery, and live WebRTC speech.
 
-This implements the supplied Part 4.1 and Part 4.2 requirements. AI model decisions, chart-image interpretation, and voice belong to Part 4.3 and are not implemented. CSV loading is ungraded practice and is not used as evidence of streaming. The self-contained [report.md](report.md) now covers Part 4.2, including verification, AI disclosure, evidence, the verified application commit, and the 54-second video. Detailed implementation notes remain in [docs/part4-2.md](docs/part4-2.md); the earlier Part 4.1 report remains in Git history.
+The current [report.md](report.md) consolidates Part 4.3 and links the published Part 4.1 and 4.2 submissions. See the [Part 4.3 design and live check procedure](docs/part4-3.md), [verification results](docs/verification.md), and [59.5-second live demonstration](docs/part4-3-live-demo.mp4).
 
 ## Start on this computer
 
@@ -12,7 +12,7 @@ Dependencies are already installed under `.runtime/python` and `frontend/node_mo
 .\scripts\start.ps1
 ```
 
-Open **http://127.0.0.1:8000**. Use Ctrl+C in that terminal to stop. FastAPI serves the built Vue frontend, API, and WebSocket from one local origin. No credentials or Yahoo account are required.
+Open **http://127.0.0.1:8000**. Use Ctrl+C in that terminal to stop. FastAPI serves the built Vue frontend, API, and WebSocket from one local origin. Yahoo market features are available without a Yahoo account.
 
 To start with Yahoo disconnected:
 
@@ -21,6 +21,12 @@ To start with Yahoo disconnected:
 ```
 
 The Connect Yahoo button explicitly enables the shared upstream subscription. Disconnect Yahoo leaves the backend WebSocket and saved data available. Select **Demo replay** to exercise the chart offline. Demo prices are constructed teaching data, clearly separated from Yahoo observations by dataset.
+
+## Enable AI
+
+Set `OPENAI_API_KEY` in the server environment or the project’s ignored `.env` file and restart. Keep the actual value out of Git and screen recordings. Optional settings `MARKET_AI_MODEL` and `MARKET_VOICE_MODEL` default to `gpt-5.4-mini` and `gpt-realtime-2.1`. The `-Offline` flag disconnects Yahoo at startup and still allows configured OpenAI features. Voice requires a WebRTC browser with microphone access on localhost or HTTPS.
+
+Open **AI workstation** to run a constructed replay or start a simulated bot on future Yahoo observations. The decision record shows the crossover, model choice and explanation, action or skip, and account. Use **Capture chart for AI** on Market data to attach a PNG to a chart question. Use **Start live voice** to discuss a saved decision. All trading uses the SQLite simulator.
 
 ## Install or restore
 
@@ -73,7 +79,7 @@ SQLite adds history_sets, simulation_runs, simulated_orders, and simulated_fills
 
 Yahoo streaming quotes are sampled observations, not a complete exchange trade tape. Candles summarize captured ticks; missing intervals remain gaps. Values and delays depend on instrument and market hours. The application does not certify exchange-level real-time data, infer market-open status, or invent historical candles before recording began.
 
-For equities, `day_volume`, when present, is treated as a cumulative session total. Candle volume sums differences in source-time order across adjacent usable totals on the same New York calendar date. An unknown baseline, missing total, decrease/reset, or date boundary makes the affected candle's volume unknown. The first captured candle is usually unknown. Attribution of a cumulative change to the later tick's interval is an estimate when ticks span gaps. Extended-hours provider resets are handled as decreases, not guessed away. BTC's rolling 24-hour volume is retained in the ledger but never used as candle volume. The actual overnight AAPL/MSFT messages received during verification omitted `day_volume`; regular-hours live equity volume still needs a separate observation. Demo and deterministic tests verify the volume chart and calculations.
+For equities, `day_volume`, when present, is treated as a cumulative session total. Candle volume sums differences in source-time order across adjacent usable totals on the same New York calendar date. An unknown baseline, missing total, decrease/reset, or date boundary makes the affected candle's volume unknown. The first captured candle is usually unknown. Attribution of a cumulative change to the later tick's interval is an estimate when ticks span gaps. Extended-hours provider resets are handled as decreases. BTC's rolling 24-hour volume stays in the ledger. Overnight equity messages sometimes lack volume. A regular-hours AAPL capture matched the chart’s volume to an independent SQLite calculation. [Live chart capture](docs/part4-1-regular-hours.png) and [volume trace](docs/part4-1-regular-hours.json).
 
 Yahoo has no reliable trade identity/revision number in this stream. Exact normalized payload repeats share one observation with multiple receipt records. Changed messages at the same timestamp are retained as distinct observations. Only a producer-supplied event identity plus revision can replace an older version in the effective candle view. Old versions remain stored. The demo exercises this explicit correction mechanism; it is not claimed as a Yahoo feature.
 
@@ -123,7 +129,7 @@ AGENTS.md         Standing instructions for future work
 
 AI assisted implementation and debugging; the student should inspect the code and reproduce the checks before submission. Source repository: [baubs27/Assignment-4](https://github.com/baubs27/Assignment-4). Local recordings, installed dependencies, and build output are excluded from Git. Canvas submission and account actions remain student tasks.
 
-Part 4.2 submission: [self-contained report](report.md) and [54-second combined video](docs/part4-2-demo.mp4). The report includes the full disclosure, curated evidence log, and successful hosted clean-checkout checks for the verified Part 4.2 source. The video labels the student recording, constructed-data capture, and saved Yahoo daily-history result.
+View the published [Part 4.2 report](https://github.com/baubs27/Assignment-4/blob/4e65a513cda428a4b36ef240e2122dc8948cf1ca/report.md) and [54-second combined video](docs/part4-2-demo.mp4). The report includes the disclosure, curated evidence log, and hosted verification for the Part 4.2 source.
 
 Earlier Part 4.1 evidence is preserved separately: [disclosure](AI-USE.md), [evidence log](docs/evidence-log.md), [clean-checkout verification](docs/clean-checkout-verification.md), and [56-second video](docs/part4-1-demo.mp4). That video is not the Part 4.2 demonstration.
 

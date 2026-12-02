@@ -1,5 +1,13 @@
 # Current handoff
 
+## Part 4.3 continuation
+
+The working tree adds the AI workstation on top of the published Part 4.2 app. Its OpenAI Responses adapter provides structured decisions, grounded chat, and chart PNG analysis. Its Realtime adapter negotiates browser WebRTC audio. The bot uses an independently started simulated account and checks fresh completed SMA crossovers, model consent, session identity, position and affordability before queuing a linked order. The existing broker checks and fills against a future receipt. [Design and live runbook](../docs/part4-3.md).
+
+The app is running at http://127.0.0.1:8000. The configured provider returned live decision, text, chart-vision and two-way WebRTC audio results. The audio check used synthesized test input and real provider audio output. A separate actual Yahoo AAPL crossover generated an approved one-unit paper fill. That verification account is paused. [Live screencast](../docs/part4-3-live-demo.mp4) and [verification results](../docs/verification.md).
+
+The overview audit added regular-hours live volume evidence, a modeled Yahoo outage test, and a browser regression for UTC date ranges. The new [single-file Part 4.3 report](../report.md) uses published links for earlier parts. Before Part 4.3 submission, publish the new revision and video and populate those links in the report. [Cumulative checklist](../docs/submission-checklist.md).
+
 ## Part 4.2 continuation
 
 November 17 report follow-up: report.md is now the self-contained Part 4.2 submission narrative, with design/accounting assumptions, verification, full AI disclosure, a curated evidence log, source commit 5dd85d78669a50394690e44f9d0fae3237c3df8a, and successful hosted Actions run 44005363811. The new docs/part4-2-demo.mp4 is 54 seconds: 18 seconds of the student recording plus 36 seconds of actual app capture in an isolated database copy. The supplied 72.67-second original is preserved. Its later MSFT/demo selection correctly showed no completed candles; the added capture uses the matching AAPL demo and the saved actual Yahoo historical run. No application source or original market/account data changed. The isolated recording server on port 8012 was stopped; do not stop the student's primary test app. Public publication is authorized; Canvas upload remains the student's task.

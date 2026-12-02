@@ -40,12 +40,15 @@ class Broker:
             if o['status'] == 'pending':
                 o.update(status='cancelled', reason=reason)
 
-    def fill_pending(self, price, at, receipt_id=None):
+    def fill_pending(self, price, at, receipt_id=None, observed_at=None):
         price = D(price)
         if not price.is_finite() or price <= 0:
             raise ValueError('Invalid execution price')
         for o in self.orders:
             if o['status'] != 'pending' or at < o['eligible_at']:
+                continue
+            if o.get('expires_at') is not None and max(at, observed_at or at) > o['expires_at']:
+                o.update(status='cancelled', reason='Model decision expired before an eligible fill')
                 continue
             if receipt_id is not None and receipt_id <= o['decision_receipt']:
                 continue
@@ -114,7 +117,7 @@ class Strategy:
         self.broker = Broker(config['cash'], config['fee'], config['slippage_bps'])
         self.signals, self.decisions = [], []
 
-    def close(self, c, at, receipt_id=0, trade=True):
+    def close(self, c, at, receipt_id=0, trade=True, review=False):
         if not c['complete'] or c['timestamp'] <= self.last_bar:
             return
         self.last_bar = c['timestamp']
@@ -124,9 +127,10 @@ class Strategy:
             crossover=signal, known_at=at, receipt_id=receipt_id))
         if a is not None and b is not None:
             self.previous = a-b
-        if signal and trade:
+        if signal and (trade or review):
             self.signals.append(dict(timestamp=c['timestamp'], side=signal, known_at=at))
             self.broker.cancel('Superseded by a newer crossover')
+        if signal and trade:
             quantity = self.config['quantity'] if signal == 'buy' else self.broker.qty
             if (signal == 'buy' and not self.broker.qty) or (signal == 'sell' and self.broker.qty):
                 self.broker.submit(signal, quantity, at,
@@ -156,19 +160,20 @@ class Strategy:
                     equity_curve=self.broker.curve, signals=self.signals, decisions=self.decisions)
 
 
-def receipt_step(strategy, seen, row=None, clock=None):
+def receipt_step(strategy, seen, row=None, clock=None, trade=True):
     """Only previously submitted orders may use this receipt; decisions come afterward."""
     if row is not None:
         clock = max(row['receipt_time'], clock or row['receipt_time'],strategy.last_clock)
         effective_ids = {r['id'] for r in project([*seen,row])}
         if not row['duplicate'] and row['id'] in effective_ids:
-            strategy.broker.fill_pending(row['price'], row['source_time'], row['receipt_id'])
+            strategy.broker.fill_pending(row['price'], row['source_time'], row['receipt_id'], clock)
         seen.append(row)
     if clock is None: return
     clock = max(clock,strategy.last_clock)
     strategy.last_clock = clock
     for c in build_candles(seen, strategy.config['interval'], clock):
-        strategy.close(c, clock, row['receipt_id'] if row else (seen[-1]['receipt_id'] if seen else 0))
+        strategy.close(c, clock, row['receipt_id'] if row else (seen[-1]['receipt_id'] if seen else 0),
+                       trade=trade, review=not trade)
     if seen:
         latest = project(seen)[-1]
         if latest['source_time'] >= strategy.last_source:

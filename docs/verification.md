@@ -97,7 +97,7 @@ Before restart: AAPL 29 receipts/27 observations, MSFT 38/34, BTC-USD 100/100. T
 
 Machine-readable records: [before restart](offline-copy-evidence.json), [after restart](restart-evidence.json). Comparison assertion passed. Both experiments used real saved Yahoo input. The isolated verification server was stopped afterward.
 
-## Remaining evidence and submission actions
+## Remaining evidence at the end of the original Part 4.1 check
 
 - Capture a regular-hours equity session with usable cumulative volume. Live overnight quotes and demo volume are verified separately; live equity volume was absent, so that part of provider evidence remains open.
 - Manually enter a time range in the native date/time controls and confirm the empty-range UI. The tool limitation above did not establish that user operation.
@@ -152,3 +152,48 @@ Prepared a self-contained report.md with the implementation/execution/accounting
 The newly supplied recording is 72.67 seconds. Its later MSFT/constructed-demo attempt displays "No completed candles in this selection"; the demo fixture contains AAPL only. Preserve that observation rather than claiming a successful MSFT fixture backtest. The new 54-second docs/part4-2-demo.mp4 combines 18 seconds from the student's recording with 36 seconds of actual app capture showing the matching AAPL demo and the saved AAPL daily-history run. Captions identify both sources and the completed-bar/later-fill design decision. An SQLite backup was used on an isolated offline server at port 8012, so the original data and primary app remain untouched. The recording server was stopped afterward.
 
 The output was decoded completely with FFmpeg and sampled frames were visually inspected. Original recording is preserved outside Git. Playwright's missing recorder helper was installed only under ignored .runtime; no source dependency/lock changed. No generative footage, invented prices, or fabricated account UI was used. Canvas upload remains the student's action.
+
+## Part 4.3 · December 2, 2026
+
+The local Part 4.3 changes start from published Part 4.2 revision `4e65a513cda428a4b36ef240e2122dc8948cf1ca`. See [feature and context notes](part4-3.md) and [AI disclosure](../AI-USE.md).
+
+| Check | Observed result |
+| --- | --- |
+| Offline backend/API suite | **40 passed**. The 13 AI cases exercise malformed/extra model content, hold and opposing decisions, unavailable provider, PNG and saved-account context, audio failure, expiry/restart, duplicate evaluation, stop during a model call, and already-received prices. |
+| Production build | **Passed**, 22 modules. The bundle is 303.27 kB of uncompressed JavaScript. |
+| Chrome/Playwright | **6 passed**. Four prior workstation tests plus actual chart PNG capture and missing-key / skip behavior, and a simulated audio handshake failure. The latter used an actual browser-generated SDP offer and a test audio track. It verified that the track stopped after the failed answer. |
+| Clean source check | Exported tracked and new source into an isolated folder without local credentials, databases, installed dependencies, or built files. Restored the Python lock and ran `npm ci` and a production build. The independent Python run passed **40 tests** and Chrome passed **6 tests** on a fresh SQLite database. Checked matching hashes for the 16 scoped source, test, startup and lock files. This is the local source export before a Part 4.3 Git commit. |
+| External OpenAI connection at the initial offline check | The workstation reported missing credentials. The live follow-up below records the decision, chat, image, and speech checks after configuration. |
+
+### Curated evidence
+
+- **Intent** — Apply a checked proposal automatically and preserve receipt causality. [Model and queue checks](../backend/ai_desk.py) and [broker execution](../backend/simulation.py) freeze the decision and place an order with a receipt barrier. In the controlled live-loop test, a receipt stored while the model call was pending did not fill the order. A receipt after approval did. A second poll did not request another proposal for the same candle. The stop test discarded a valid response received after pause. These are isolated tests with mock responses.
+- **Intent** — Demonstrate the actual integrated app with a known simulated account. In the constructed AAPL capture, a mocked buy on SMA 2/3 used completed candle 15:06 UTC and decision receipt 22. The simulator filled four units on receipt 23 at $101.660805 per unit with a $1 fee. It showed cash $592.36, quantity four, equity $998.80, and unrealized P&L −$1.20. The numbers are measured results of the constructed fixture. [51-second offline demonstration and process clip](part4-3-offline-demo.mp4). FFmpeg decoded the complete file and chart, outcome, text, and voice-failure frames were visually checked. No microphone speech or remote model response is represented as live in this clip.
+- **Intent** — Ground explanations in visible and persisted information. The browser sent the captured chart PNG together with replay context. The independent API test checked that no observation past the requested cutoff entered the prompt, that saved fills were included, and that an invalid PNG was rejected. The offline capture shows labeled mock replies.
+- **Revised verification** — The sandbox blocked Python’s loopback self-pipe at `socket.accept` and Playwright initially failed to clear a results directory. The traceback and browser runner output identified the causes. Running on an isolated localhost server with a fresh artifact directory let both suites pass. The clean source export also passed with its own dependencies and output directory. The existing Starlette/httpx deprecation warning and occasional Windows socket close callback remain.
+- **Intent** — Exercise voice failure and cleanup. The browser test forces the SDP answer to return 502 and asserts microphone track state `ended`. [Voice session cleanup](../frontend/src/VoiceSession.vue).
+
+### Live provider verification · December 2, 2026
+
+Market Desk started on localhost with the OpenAI server configuration and Yahoo connected. The feed reported actual observations for AAPL, MSFT, and BTC-USD. The chart and replay present the selected dataset and clock independently from provider connection status.
+
+| Live check | Observed result |
+| --- | --- |
+| Decision API | A real Responses API request returned HTTP 200 and a valid buy proposal from `gpt-5.4-mini-2026-03-17`. The manual request was recorded as read-only. |
+| Constructed replay with real OpenAI | The model proposed a buy at the first completed SMA 2/3 upward crossover on the AAPL teaching fixture. Decision receipt 22 preceded simulated fill receipt 23. Four units filled at $101.660805 with a $1 fee. The saved account showed $592.36 cash, four units, and $998.80 equity. |
+| Actual Yahoo streaming into paper automation | At 12:39 p.m. ET, the 12:38 p.m. AAPL candle closed with fast SMA 351.56 and slow SMA 351.5169. OpenAI proposed a buy for a flat simulated account. SQLite linked the frozen decision receipt 20323, approval receipt cutoff 20330, and later fill receipt 20331. One simulated unit filled at $351.7758 including modeled slippage, plus a $1 fee. The account had $647.22 cash and one unit after the fill. The verification account was stopped and persisted as paused. |
+| Grounded chat | The model reported $592.36 cash, four shares, one buy fill at $101.660805, and the $1 fee. Those values matched the saved constructed-replay account. |
+| Chart vision | The browser sent a captured PNG of the actual replay chart. The live model identified the repeating zigzag and the fast cyan and slow gold SMA overlays, which matched the image. |
+| Two-way voice | The app obtained HTTP 200 from the Realtime SDP exchange and established a real WebRTC session scoped to the selected replay decision. Two locally synthesized test questions were streamed through a browser audio track. OpenAI returned two completed spoken replies, identifying the upward-crossover buy and then the four-unit position, $592.36 cash and $101.910805 average cost. The browser received 1,086 remote audio RTP packets carrying measurable audio energy and sent 380 packets. **End voice** closed the peer and ended the input track. Physical microphone and speaker hardware were outside this browser check. |
+
+The live paper proposal described the snapshot as having one “live observation.” The request included one recent quote record and multiple completed bars. The decision candle itself aggregated 57 observations. This illustrates why the simulator checks typed actions against its source records and uses determined receipt ordering, while the explanation remains inspectable model output.
+
+The [59.5-second live demonstration and process screencast](part4-3-live-demo.mp4) shows the constructed AAPL chart, a real model proposal and simulated fill, grounded chat, chart image interpretation, and both voice turns. Captions identify the constructed input, synthesized test questions, real provider audio, and the decision/fill receipt ordering. FFmpeg decoded the full clip and measured audible audio at a peak of −4.5 dBFS. The actual Yahoo feed fill was verified separately in SQLite. The app remained available on localhost after the verification account was paused.
+
+### Cumulative overview audit · December 2, 2026
+
+- **Regular-hours volume.** At 12:49:54 p.m. ET, the AAPL Yahoo snapshot was 3.855 seconds behind the backend clock. The dashboard rendered O351.30 H351.34 L351.28 C351.30 and volume 14,013 for the forming minute. From distinct SQLite observations through receipt 21584, an independent query recomputed the OHLC and matched 9,952,956 minus its preceding session total of 9,938,943. The same calculation matched 24,512 and 62 observations for the previous completed minute. [Browser capture](part4-1-regular-hours.png) · [Receipt and calculation evidence](part4-1-regular-hours.json). The original overnight sample remains an example of missing volume.
+- **Unavailable subscription.** An isolated API test forces Yahoo subscription to raise a connection error, waits for `unavailable`, opens a real replay WebSocket, steps a constructed receipt, and confirms the SQLite session counts did not change. This complements the real upstream disconnect and persistence checks reported earlier.
+- **Native date ranges.** Chrome filled the replay date and time fields with actual UTC values. One interval exposed exactly one receipt. An empty interval disabled Play. Clearing the controls restored all 276 fixture receipts and left stored counts unchanged.
+- **Final offline suite.** Local and independent clean source copy both passed **41 Python tests and 7 Chrome tests** with Yahoo and model calls disabled. The clean copy reused its independently restored locks and its 22-module build because the audit extended tests and documentation, with no runtime code changed. The existing Starlette/httpx warning and intermittent Windows socket-close callback remain.
+- **Course artifacts.** The [single-file Part 4.3 report](../report.md) includes the design, verification, retained limitations, disclosure and curated evidence. The [overview checklist](submission-checklist.md) maps all three parts and includes the in-class presentation sequence. The Part 4.3 GitHub commit and public live-video link are needed before Canvas upload.

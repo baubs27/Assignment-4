@@ -91,6 +91,16 @@ The browser retries its backend connection after 3 seconds and labels lost conne
 
 ## Local service boundaries and scale
 
-Bind to 127.0.0.1 only. API control routes intentionally have no public authentication; do not expose this teaching server to a network. The only required external request is the Yahoo subscription (public symbols, no credentials); optional Google Fonts is cosmetic. No private files or accounts are sent to Yahoo. No order execution exists.
+Bind to 127.0.0.1 only. The API control routes are for the local workstation. Yahoo subscribes to public symbols. The AI workspace separately sends bounded context, selected chart imagery, or user-initiated speech to OpenAI. Order execution uses the simulated broker and SQLite.
 
 The implementation favors an inspectable student project: full selected-record projection per snapshot is suitable for short classroom captures, not unlimited retention or many clients. A production design would add retention, incremental aggregates, bounded history, provider sequence guarantees, exchange session calendars, and migrations. Those limits do not justify silently dropping receipts here.
+
+## Dashboard and strategy choices
+
+TradingView Supercharts illustrates keeping the symbol and timeframe close to the chart and putting indicators and price information in context. Market Desk uses those conventions with a symbol list, synchronized price and volume panes, and a candle inspector. Source age, feed state, and replay mode sit beside the visualization so a changing screen and a changing source timestamp can be assessed separately. [TradingView Supercharts guide](https://www.tradingview.com/support/solutions/43000746464-getting-started-with-supercharts/) and [Lightweight Charts documentation](https://tradingview.github.io/lightweight-charts/docs).
+
+The simulator consumes receipts or daily bars sequentially. A sequential path makes the visible receipt prefix, next-price eligibility, and cash and position transitions inspectable. Batch SMA is an independent calculation reference. Both calculations use closing values from the observed bars. [Simulation and backtest notes](part4-2.md).
+
+## AI decision boundary
+
+Yahoo receipt order feeds the completed-candle strategy. The AI account records the crossover and freezes the market/account context before calling the model. On return, application checks compare the proposal to that crossover and the currently active session. Approval stores the linked pending order with an execution receipt cutoff and expiry. The existing simulator applies eligible later prices and owns the cash, position, and P&L calculation. The interface looks up outcomes by decision ID. [Contexts, routes, and verification procedure](part4-3.md).
